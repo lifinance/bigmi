@@ -20,7 +20,7 @@ pnpm check                    # Oxlint + Oxfmt check
 pnpm check:write              # Oxlint fix + Oxfmt write
 pnpm check:types              # tsc --noEmit across all packages
 pnpm check:circular-deps      # madge circular dependency check
-pnpm test                     # vitest (only @bigmi/core has tests)
+pnpm test                     # vitest
 pnpm test:affected            # vitest run --since-last-run (only tests affected by changes since the last run)
 pnpm knip:check               # Check for unused deps/files
 
