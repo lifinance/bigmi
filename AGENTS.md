@@ -19,10 +19,12 @@ pnpm build                    # Build all packages in parallel (tsdown)
 pnpm check                    # Oxlint + Oxfmt check
 pnpm check:write              # Oxlint fix + Oxfmt write
 pnpm check:types              # tsc --noEmit across all packages
-pnpm check:circular-deps      # madge circular dependency check
+pnpm check:circular-deps      # Fallow import-cycle check
 pnpm test                     # vitest
 pnpm test:affected            # vitest run --since-last-run (only tests affected by changes since the last run)
-pnpm knip:check               # Check for unused deps/files
+pnpm fallow:check             # Fallow unused deps/files check
+pnpm fallow:all               # Full Fallow dead-code report
+cd packages/core && pnpm check:circular-deps-graph  # Interactive import graph (graph.html)
 
 # Single package
 cd packages/core && pnpm build
@@ -30,7 +32,7 @@ cd packages/core && pnpm test
 cd packages/core && vitest run src/transports/ankr/ankr.spec.ts  # single test file
 ```
 
-Pre-commit hook runs: `check` → `check:types` → `check:circular-deps` → `knip:check`
+Pre-commit hook runs: `check` → `check:types` → `check:circular-deps` → `fallow:check`
 Pre-push hook runs: `test`
 
 Run `pnpm check:write` before committing — the pre-commit hook runs `pnpm check` (read-only) and will reject unformatted code.

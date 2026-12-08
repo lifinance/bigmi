@@ -13,8 +13,8 @@
     "build:postrelease": "node ../../scripts/postrelease.js && rm -f README.md LICENSE.md",
     "clean": "rm -rf dist",
     "check:types": "tsc --noEmit",
-    "check:circular-deps": "madge --circular $(find ./src -name '*.ts' -o -name '*.tsx')",
-    "check:circular-deps-graph": "madge --circular $(find ./src -name '*.ts' -o -name '*.tsx') --image graph.svg"
+    "check:circular-deps": "fallow architecture --cycles --root ../.. packages/react/src",
+    "check:circular-deps-graph": "fallow viz --root ../.. --no-open --out graph.html"
   },
   "author": "Eugene Chybisov <eugene@li.finance>",
   "homepage": "https://github.com/lifinance/bigmi",
@@ -44,7 +44,6 @@
   },
   "devDependencies": {
     "cpy-cli": "^7.0.0",
-    "madge": "^8.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2"

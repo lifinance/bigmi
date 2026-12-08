@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  "ignorePatterns": [
+    "packages/react/src/version.ts",
+    "packages/client/src/version.ts",
+    "packages/core/src/vite-env.d.ts"
+  ],
+  "ignoreDependencies": ["eventemitter3", "zustand"]
+}

@@ -38,7 +38,7 @@ jobs:
       - name: Check circular deps
         run: pnpm check:circular-deps
       - name: Check unused deps/files
-        run: pnpm knip:check
+        run: pnpm fallow:check
       - name: Build
         run: pnpm build
       - name: Check types
