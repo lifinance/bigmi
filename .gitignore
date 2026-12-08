@@ -38,4 +38,4 @@ next-env.d.ts
 /.nuxt/
 /.output/
 
-graph.html
+graph.svg

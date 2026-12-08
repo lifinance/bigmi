@@ -14,7 +14,7 @@
     "clean": "rm -rf dist",
     "check:types": "tsc --noEmit",
     "check:circular-deps": "fallow architecture --cycles --root ../.. packages/core/src",
-    "check:circular-deps-graph": "fallow viz --root ../.. --no-open --out graph.html",
+    "check:circular-deps-graph": "bash ../../scripts/circular-deps-graph.sh",
     "test": "vitest",
     "test:affected": "vitest run --since-last-run",
     "coverage": "vitest run --coverage"

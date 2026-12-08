@@ -24,13 +24,15 @@ pnpm test                     # vitest
 pnpm test:affected            # vitest run --since-last-run (only tests affected by changes since the last run)
 pnpm fallow:check             # Fallow unused deps/files check
 pnpm fallow:all               # Full Fallow dead-code report
-cd packages/core && pnpm check:circular-deps-graph  # Interactive import graph (graph.html)
+cd packages/core && pnpm check:circular-deps-graph  # Package import-cycle graph (graph.svg, needs jq + Graphviz)
 
 # Single package
 cd packages/core && pnpm build
 cd packages/core && pnpm test
 cd packages/core && vitest run src/transports/ankr/ankr.spec.ts  # single test file
 ```
+
+`fallow:check` cannot report orphaned files under `packages/*/src`: tsdown builds every `src` file (unbundled), so Fallow treats each one as an entry point, even though only `src/index.ts` is exported. Files outside `src` are still checked.
 
 Pre-commit hook runs: `check` → `check:types` → `check:circular-deps` → `fallow:check`
 Pre-push hook runs: `test`

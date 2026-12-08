@@ -29,7 +29,7 @@
     "link:all": "pnpm -r exec pnpm link --global",
     "unlink:all": "pnpm -r exec pnpm unlink --global",
     "fallow:all": "fallow dead-code",
-    "fallow:check": "fallow dead-code --unused-files --unused-deps",
+    "fallow:check": "fallow dead-code --unused-files --unused-deps --unlisted-deps --unresolved-imports --unused-catalog-entries",
     "pre-commit": "pnpm check && pnpm check:types && pnpm check:circular-deps && pnpm fallow:check",
     "pre-push": "pnpm test",
     "prepare": "husky",
