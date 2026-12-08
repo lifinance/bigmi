@@ -13,8 +13,8 @@
     "build:postrelease": "node ../../scripts/postrelease.js && rm -f README.md LICENSE.md",
     "clean": "rm -rf dist",
     "check:types": "tsc --noEmit",
-    "check:circular-deps": "madge --circular $(find ./src -name '*.ts' -o -name '*.tsx')",
-    "check:circular-deps-graph": "madge --circular $(find ./src -name '*.ts' -o -name '*.tsx') --image graph.svg",
+    "check:circular-deps": "fallow architecture --cycles --root ../.. packages/core/src",
+    "check:circular-deps-graph": "bash ../../scripts/circular-deps-graph.sh",
     "test": "vitest",
     "test:affected": "vitest run --since-last-run",
     "coverage": "vitest run --coverage"
@@ -50,7 +50,6 @@
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.1",
     "cpy-cli": "^7.0.0",
-    "madge": "^8.0.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.1"
   },
