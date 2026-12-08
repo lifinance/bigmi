@@ -32,7 +32,7 @@ cd packages/core && pnpm test
 cd packages/core && vitest run src/transports/ankr/ankr.spec.ts  # single test file
 ```
 
-`fallow:check` cannot report orphaned files under `packages/*/src`: tsdown builds every `src` file (unbundled), so Fallow treats each one as an entry point, even though only `src/index.ts` is exported. Files outside `src` are still checked.
+`.fallowrc.json` ignores `packages/*/tsdown.config.ts` on purpose: the unbundled tsdown entry glob would make every `src` file an entry point and hide orphaned files. Entry points come from each package's `src/index.ts` instead, which is the only published export.
 
 Pre-commit hook runs: `check` → `check:types` → `check:circular-deps` → `fallow:check`
 Pre-push hook runs: `test`

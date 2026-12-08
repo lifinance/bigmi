@@ -3,7 +3,9 @@
   "ignorePatterns": [
     "packages/react/src/version.ts",
     "packages/client/src/version.ts",
-    "packages/core/src/vite-env.d.ts"
+    "packages/core/src/vite-env.d.ts",
+    "packages/*/tsdown.config.ts"
   ],
-  "ignoreDependencies": ["eventemitter3", "zustand"]
+  "ignoreDependencies": ["eventemitter3", "zustand"],
+  "publicPackages": ["@bigmi/*"]
 }
