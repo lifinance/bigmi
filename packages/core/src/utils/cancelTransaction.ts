@@ -12,7 +12,21 @@ interface InputData {
   witnessScript?: Uint8Array
 }
 
-export function cancelTransaction(psbt: Psbt, accountAddress: string): Psbt {
+/**
+ * Builds a replacement that sends every input back to `accountAddress`.
+ * `feeIncrease` (in sats) is taken from that output: BIP125 only accepts the
+ * replacement if it pays more than the original, by at least the minimum relay
+ * fee for its own size.
+ */
+export function cancelTransaction(
+  psbt: Psbt,
+  accountAddress: string,
+  feeIncrease: bigint
+): Psbt {
+  if (feeIncrease <= BigInt(0)) {
+    throw new Error('Fee increase must be greater than zero')
+  }
+
   const newPsbt = new Psbt()
   const inputs = psbt.data.inputs
   const txInputs = psbt.txInputs
@@ -58,11 +72,16 @@ export function cancelTransaction(psbt: Psbt, accountAddress: string): Psbt {
     throw new Error('Total output value must be greater than zero')
   }
 
+  const returnValue = totalOutputValue - feeIncrease
+  if (returnValue <= BigInt(0)) {
+    throw new Error('Insufficient funds to pay the fee increase')
+  }
+
   // Create the output to send funds back to sender's address
   const outputScript = address.toOutputScript(accountAddress)
   newPsbt.addOutput({
     script: outputScript,
-    value: totalOutputValue,
+    value: returnValue,
   })
 
   // Modify the input sequence number to enable RBF
