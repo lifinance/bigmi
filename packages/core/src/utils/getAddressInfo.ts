@@ -31,22 +31,21 @@ const addressTypes: {
   },
 }
 
-const parseBech32 = (address: Address): AddressInfo => {
-  let decoded: Decoded
-
-  try {
-    if (
-      address.startsWith('bc1p') ||
-      address.startsWith('tb1p') ||
-      address.startsWith('bcrt1p')
-    ) {
-      decoded = bech32m.decode(address)
-    } else {
-      decoded = bech32.decode(address)
-    }
-  } catch (_error) {
-    throw new Error('Invalid address')
+// BIP350: version 0 uses bech32, versions 1 to 16 use bech32m.
+const decodeSegwit = (address: Address): Decoded => {
+  const asBech32 = bech32.decodeUnsafe(address)
+  if (asBech32?.words[0] === 0) {
+    return asBech32
   }
+  const asBech32m = bech32m.decodeUnsafe(address)
+  if (asBech32m && asBech32m.words[0] !== 0) {
+    return asBech32m
+  }
+  throw new Error('Invalid address')
+}
+
+const parseBech32 = (address: Address): AddressInfo => {
+  const decoded = decodeSegwit(address)
 
   const mapPrefixToNetwork: { [key: string]: Network } = {
     bc: Network.Mainnet,
@@ -61,19 +60,19 @@ const parseBech32 = (address: Address): AddressInfo => {
   }
 
   const witnessVersion = decoded.words[0]
+  const program = bech32.fromWordsUnsafe(decoded.words.slice(1))
 
-  if (witnessVersion < 0 || witnessVersion > 16) {
-    throw new Error('Invalid address')
-  }
-  const data = bech32.fromWords(decoded.words.slice(1))
-
+  // Only the programs bigmi can name. Others, like v1 with 20 bytes, are
+  // anyone-can-spend or unspendable outputs.
   let type: AddressType
-  if (data.length === 20) {
+  if (witnessVersion === 0 && program?.length === 20) {
     type = AddressType.p2wpkh
-  } else if (witnessVersion === 1) {
+  } else if (witnessVersion === 0 && program?.length === 32) {
+    type = AddressType.p2wsh
+  } else if (witnessVersion === 1 && program?.length === 32) {
     type = AddressType.p2tr
   } else {
-    type = AddressType.p2wsh
+    throw new Error('Invalid address')
   }
 
   const purpose = getAddressPurpose(type)
