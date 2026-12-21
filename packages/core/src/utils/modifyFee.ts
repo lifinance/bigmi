@@ -49,18 +49,35 @@ export function modifyFee(
 
   const changeOutputScript = address.toOutputScript(accountAddress)
 
+  // Take the fee increase from one output only: the largest one that goes
+  // back to the account. Taking it from each of them would pay it twice.
+  let changeOutputIndex = -1
+  for (const [outputIndex, output] of outputs.entries()) {
+    const scriptsAreEqual =
+      output.script.length === changeOutputScript.length &&
+      output.script.every((value, index) => value === changeOutputScript[index])
+
+    if (
+      scriptsAreEqual &&
+      (changeOutputIndex === -1 ||
+        output.value > outputs[changeOutputIndex].value)
+    ) {
+      changeOutputIndex = outputIndex
+    }
+  }
+
+  if (changeOutputIndex === -1) {
+    throw new Error('No output to the account address to take the fee from.')
+  }
+
   // Add outputs to the new PSBT
-  for (const output of outputs) {
+  for (const [outputIndex, output] of outputs.entries()) {
     const outputData = {
       script: output.script,
       value: output.value,
     }
 
-    const scriptsAreEqual =
-      output.script.length === changeOutputScript.length &&
-      output.script.every((value, index) => value === changeOutputScript[index])
-
-    if (scriptsAreEqual) {
+    if (outputIndex === changeOutputIndex) {
       outputData.value = output.value - newFee
       if (outputData.value < 0) {
         throw new Error(
